@@ -9,7 +9,7 @@ export async function post<T>(path: string, body: unknown, schema: z.ZodType<T>)
       cache: 'no-store',
     });
   } catch {
-    throw new Error('通信に失敗しました。一度限りの共有は受信済みになった可能性があります。');
+    throw new Error('通信に失敗しました。もう一度お試しください。');
   }
   const json: unknown = await response.json();
   if (!response.ok) {

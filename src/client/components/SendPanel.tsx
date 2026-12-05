@@ -7,9 +7,8 @@ import {
 } from '../../shared/schemas';
 import { post } from '../lib/api';
 import { ShareResult } from './ShareResult';
-export function SendPanel({ onCopy }: { onCopy: (value: string) => void }) {
+export function SendPanel() {
   const [content, setContent] = useState('');
-  const [oneTime, setOneTime] = useState(false);
   const [share, setShare] = useState<CreatedShare>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -21,7 +20,7 @@ export function SendPanel({ onCopy }: { onCopy: (value: string) => void }) {
     setBusy(true);
     setShare(undefined);
     try {
-      setShare(await post('/api/shares', { content, oneTime }, createdSchema));
+      setShare(await post('/api/shares', { content }, createdSchema));
     } catch (e) {
       setError(e instanceof Error ? e.message : '共有に失敗しました。');
     } finally {
@@ -30,14 +29,7 @@ export function SendPanel({ onCopy }: { onCopy: (value: string) => void }) {
   }
   return (
     <section className="workspace" aria-labelledby="send-heading">
-      <div className="section-label">
-        <span className="step">01</span>
-        <h2 id="send-heading">送信する</h2>
-        <span className="direction" aria-hidden="true">
-          ↗
-        </span>
-      </div>
-      <p className="description">共有したいテキストを貼り付けてください。</p>
+      <h2 id="send-heading">送信する</h2>
       <form onSubmit={(e) => void submit(e)}>
         <label className="sr-only" htmlFor="content">
           共有するテキスト
@@ -46,34 +38,28 @@ export function SendPanel({ onCopy }: { onCopy: (value: string) => void }) {
           id="content"
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          placeholder="ここにテキストを入力、または貼り付け"
+          placeholder="テキストを入力"
           aria-describedby="content-size send-error"
           disabled={busy}
         />
         <div className="field-meta">
-          <span>テキストのみ・最大100KB</span>
+          <span>10分間有効</span>
           <span id="content-size" className={bytes > MAX_CONTENT_BYTES ? 'error-text' : ''}>
             {(bytes / 1000).toFixed(1)} / 100 KB
           </span>
         </div>
-        <label className="checkbox">
-          <input
-            type="checkbox"
-            checked={oneTime}
-            onChange={(e) => setOneTime(e.target.checked)}
-            disabled={busy}
-          />
-          <span>一度受信したら削除する</span>
-        </label>
-        <button className="primary" disabled={busy || !content.trim() || bytes > MAX_CONTENT_BYTES}>
-          {busy ? '共有しています…' : 'テキストを共有'}
-          <span aria-hidden="true">→</span>
+        <button
+          className="primary"
+          aria-busy={busy}
+          disabled={busy || !content.trim() || bytes > MAX_CONTENT_BYTES}
+        >
+          {busy ? '共有中…' : '共有する'}
         </button>
         <p id="send-error" className="error-text" role="alert">
           {error}
         </p>
       </form>
-      {share && <ShareResult share={share} onCopy={onCopy} />}
+      {share && <ShareResult share={share} />}
     </section>
   );
 }

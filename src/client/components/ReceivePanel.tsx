@@ -41,14 +41,7 @@ export function ReceivePanel({
   }
   return (
     <section className="workspace receive" aria-labelledby="receive-heading">
-      <div className="section-label">
-        <span className="step">02</span>
-        <h2 id="receive-heading">受信する</h2>
-        <span className="direction" aria-hidden="true">
-          ↙
-        </span>
-      </div>
-      <p className="description">送信側に表示された6桁のコードを入力。</p>
+      <h2 id="receive-heading">受信する</h2>
       <form onSubmit={submit}>
         <label htmlFor="code" className="input-label">
           共有コード
@@ -67,23 +60,21 @@ export function ReceivePanel({
           disabled={busy}
           aria-describedby="receive-error"
         />
-        <button className="primary receive-button" disabled={busy || !/^[0-9]{6}$/.test(code)}>
-          {busy ? '受信しています…' : 'テキストを受信'}
-          <span aria-hidden="true">↓</span>
+        <button
+          className="primary receive-button"
+          aria-busy={busy}
+          disabled={busy || !/^[0-9]{6}$/.test(code)}
+        >
+          {busy ? '受信中…' : '受信する'}
         </button>
         <p id="receive-error" className="error-text" role="alert">
           {error}
         </p>
       </form>
-      {busy && (
-        <p role="status" className="hint">
-          テキストを取得しています…
-        </p>
-      )}
-      {result ? (
+      {result && (
         <div className="result">
           <div className="result-top">
-            <h3>受信したテキスト</h3>
+            <h3 className="sr-only">受信したテキスト</h3>
             <button type="button" className="secondary" onClick={() => onCopy(result.content)}>
               コピー
             </button>
@@ -91,23 +82,7 @@ export function ReceivePanel({
           <pre className="received-content" tabIndex={0}>
             {result.content}
           </pre>
-          <p className="hint">
-            {result.oneTime
-              ? '一度限りの共有を受信しました。サーバーのデータは削除されました。'
-              : 'テキストを受信しました。'}
-          </p>
         </div>
-      ) : (
-        !busy && (
-          <div className="receive-note">
-            <span aria-hidden="true">⌁</span>
-            <p>
-              QRコード・受信用URLなら
-              <br />
-              コードの入力は不要です。
-            </p>
-          </div>
-        )
       )}
     </section>
   );

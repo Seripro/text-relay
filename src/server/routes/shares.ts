@@ -52,9 +52,8 @@ routes.post('/', async (c) => {
   )
     throw new ApiError(413, 'PAYLOAD_TOO_LARGE', 'テキストは100KB以内にしてください。');
   const parsed = createShareSchema.safeParse(input);
-  if (!parsed.success)
-    throw new ApiError(400, 'INVALID_INPUT', 'テキストと共有設定を確認してください。');
-  const share = await createShare(c.env.DB, parsed.data.content, parsed.data.oneTime);
+  if (!parsed.success) throw new ApiError(400, 'INVALID_INPUT', 'テキストを入力してください。');
+  const share = await createShare(c.env.DB, parsed.data.content);
   return c.json(
     {
       data: {
@@ -62,7 +61,6 @@ routes.post('/', async (c) => {
         receiveUrl: `${new URL(c.req.url).origin}/#/receive/${share.token}`,
         expiresAt: share.expiresAt,
         serverTime: new Date().toISOString(),
-        oneTime: parsed.data.oneTime,
       },
     },
     201,
@@ -78,7 +76,6 @@ routes.post('/retrieve', async (c) => {
       content: row.content,
       expiresAt: new Date(row.expires_at * 1000).toISOString(),
       serverTime: new Date().toISOString(),
-      oneTime: row.one_time === 1,
     },
   });
 });

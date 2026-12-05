@@ -6,5 +6,4 @@ export interface Bindings {
 export interface ShareRow {
   content: string;
   expires_at: number;
-  one_time: number;
 }

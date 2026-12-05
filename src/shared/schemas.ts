@@ -7,7 +7,6 @@ export const createShareSchema = z
       .string()
       .refine((v) => v.trim().length > 0, 'テキストを入力してください。')
       .refine((v) => contentBytes(v) <= MAX_CONTENT_BYTES, 'テキストは100KB以内にしてください。'),
-    oneTime: z.boolean().default(false),
   })
   .strict();
 export const retrieveSchema = z.union([
@@ -19,13 +18,11 @@ export const createdSchema = z.object({
   receiveUrl: z.string(),
   expiresAt: z.string(),
   serverTime: z.string(),
-  oneTime: z.boolean(),
 });
 export const receivedSchema = z.object({
   content: z.string(),
   expiresAt: z.string(),
   serverTime: z.string(),
-  oneTime: z.boolean(),
 });
 export type CreatedShare = z.infer<typeof createdSchema>;
 export type ReceivedShare = z.infer<typeof receivedSchema>;

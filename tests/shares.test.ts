@@ -15,8 +15,8 @@ async function request(path: string, body: unknown) {
     env,
   );
 }
-async function create(content = '日本語\n  空白\t\n末尾  ', oneTime = false) {
-  const response = await request('', { content, oneTime });
+async function create(content = '日本語\n  空白\t\n末尾  ') {
+  const response = await request('', { content });
   expect(response.status).toBe(201);
   const json = (await response.json()) as { data: unknown };
   return createdSchema.parse(json.data);
@@ -57,44 +57,63 @@ describe('shares API', () => {
   });
   it('returns the same 404 for absent and expired shares', async () => {
     expect((await request('/retrieve', { code: '999999' })).status).toBe(404);
-    const share = await createShare(env.DB, 'expired', false, () => '000001', 1);
+    const share = await createShare(env.DB, 'expired', () => '000001', 1);
     expect((await request('/retrieve', { code: share.code })).status).toBe(404);
   });
   it('supports leading zeros and retries collisions', async () => {
-    await createShare(env.DB, 'first', false, () => '000001');
+    await createShare(env.DB, 'first', () => '000001');
     let attempt = 0;
-    const share = await createShare(env.DB, 'second', false, () =>
+    const share = await createShare(env.DB, 'second', () =>
       ++attempt === 1 ? '000001' : '000002',
     );
     expect(share.code).toBe('000002');
     expect(attempt).toBe(2);
-    await expect(createShare(env.DB, 'third', false, () => '000001')).rejects.toMatchObject({
+    await expect(createShare(env.DB, 'third', () => '000001')).rejects.toMatchObject({
       status: 503,
     });
   });
   it('rejects retrieval exactly at expiry, permits immediately before', async () => {
-    const share = await createShare(env.DB, 'boundary', false, () => '123456', 1000);
+    const share = await createShare(env.DB, 'boundary', () => '123456', 1000);
     expect((await retrieveShare(env.DB, { code: share.code }, 1599)).content).toBe('boundary');
     await expect(retrieveShare(env.DB, { code: share.code }, 1600)).rejects.toMatchObject({
       status: 404,
     });
   });
-  it('deletes a one-time share after receiving', async () => {
-    const share = await create('one-time', true);
-    expect((await request('/retrieve', { code: share.code })).status).toBe(200);
-    expect((await request('/retrieve', { code: share.code })).status).toBe(404);
-    expect(await env.DB.prepare('SELECT id FROM shares').first()).toBeNull();
+  it('keeps shares available for repeated retrieval until expiry', async () => {
+    const share = await create('repeatable');
+    for (let i = 0; i < 3; i++) {
+      const response = await request('/retrieve', { code: share.code });
+      expect(response.status).toBe(200);
+      expect(
+        receivedSchema.parse(((await response.json()) as { data: unknown }).data).content,
+      ).toBe('repeatable');
+    }
+    expect(
+      await env.DB.prepare('SELECT id FROM shares WHERE code = ?').bind(share.code).first(),
+    ).not.toBeNull();
   });
-  it('allows exactly one concurrent receiver across code and token', async () => {
-    const share = await create('only one', true);
+  it('allows concurrent receivers across code and token without consuming the share', async () => {
+    const share = await create('available to all');
     const token = share.receiveUrl.split('/').at(-1)!;
     const responses = await Promise.all(
       Array.from({ length: 10 }, (_, i) =>
         request('/retrieve', i % 2 ? { token } : { code: share.code }),
       ),
     );
-    expect(responses.filter((r) => r.status === 200)).toHaveLength(1);
-    expect(responses.filter((r) => r.status === 404)).toHaveLength(9);
+    expect(responses.every((r) => r.status === 200)).toBe(true);
+    for (const response of responses) {
+      expect(
+        receivedSchema.parse(((await response.json()) as { data: unknown }).data).content,
+      ).toBe('available to all');
+    }
+    expect((await request('/retrieve', { code: share.code })).status).toBe(200);
+  });
+  it('does not expose or accept a deletion option', async () => {
+    const response = await request('', { content: 'fixed lifetime' });
+    expect(response.status).toBe(201);
+    const json = (await response.json()) as { data: Record<string, unknown> };
+    expect(json.data).not.toHaveProperty('oneTime');
+    expect((await request('', { content: 'x', oneTime: true })).status).toBe(400);
   });
   it.each(['', '  \n\t'])('rejects empty text', async (content) =>
     expect((await request('', { content })).status).toBe(400),
