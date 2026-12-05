@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import QRCode from 'qrcode';
 
 export function QrPage() {
@@ -20,6 +21,10 @@ export function QrPage() {
 
   return (
     <main className="qr-page">
+      <a className="back-link" href="/">
+        <ArrowLeft size={18} aria-hidden="true" />
+        戻る
+      </a>
       {qr && <img src={qr} width="480" height="480" alt="TextRelayを開くQRコード" />}
     </main>
   );

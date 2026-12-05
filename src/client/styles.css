@@ -51,8 +51,24 @@ main {
   padding-right: 32px;
 }
 .header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   padding-top: 36px;
   padding-bottom: 36px;
+}
+.icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+.icon-link svg {
+  flex-shrink: 0;
 }
 .brand {
   text-decoration: none;
@@ -298,11 +314,23 @@ textarea::placeholder {
 }
 
 main.qr-page {
+  position: relative;
   display: grid;
   place-items: center;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 16px;
+  padding: 88px 16px;
+}
+
+.back-link {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  top: 24px;
+  left: 24px;
+  color: var(--accent);
+  text-underline-offset: 3px;
 }
 
 .qr-page img {

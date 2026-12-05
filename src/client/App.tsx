@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { QrCode } from 'lucide-react';
 import { SendPanel } from './components/SendPanel';
 import { ReceivePanel } from './components/ReceivePanel';
 import { copy } from './lib/clipboard';
@@ -29,6 +30,14 @@ export default function App() {
       <header className="header">
         <a className="brand" href="/" aria-label="TextRelay トップ">
           TextRelay
+        </a>
+        <a
+          className="secondary icon-link"
+          href="/qr"
+          aria-label="QRコードを表示"
+          title="QRコードを表示"
+        >
+          <QrCode size={24} aria-hidden="true" />
         </a>
       </header>
       <main>
