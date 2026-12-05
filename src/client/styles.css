@@ -296,3 +296,17 @@ textarea::placeholder {
   height: auto;
   margin: 16px auto 0;
 }
+
+main.qr-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 16px;
+}
+
+.qr-page img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
